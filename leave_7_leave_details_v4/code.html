@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave Details (v4) — HR Care Way</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#102B49',
+        'on-primary': '#FFFFFF',
+        'champagne-gold': '#C7A76B',
+        'on-champagne-gold': '#1A1200',
+        'gold-container': '#FAF3E6',
+        'on-gold-container': '#544016',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#005236',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#855300',
+        'error': '#EF4444',
+        'on-error': '#121212',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+        'info': '#0EA5E9',
+        'on-info': '#001E2F',
+        'info-container': '#F0F9FF',
+        'on-info-container': '#004C6E',
+        'light-surface': '#F5F7FA',
+        'light-on-surface': '#102B49',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EEF2F6',
+        'light-surface-container': '#E2E8F0',
+        'light-on-surface-variant': '#526075',
+        'light-outline': '#8A96A8',
+        'light-outline-variant': '#E2E8F0',
+        'light-primary-container': '#E8EFF7',
+        'light-on-primary-container': '#102B49',
+        'light-glass': '#FFFFFF',
+        'light-on-glass': '#102B49',
+        'dark-surface': '#0B1220',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-lowest': '#131C2E',
+        'dark-surface-container-low': '#19243A',
+        'dark-surface-container': '#22304C',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#24324B',
+        'dark-primary-container': '#1B3B5F',
+        'dark-on-primary-container': '#E2ECF7',
+        'dark-glass': '#131C2E',
+        'dark-on-glass': '#F8FAFC',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'hero': ['"Inter"', 'sans-serif'],
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'hero-thin': ['44px', { lineHeight: '48px', letterSpacing: '-1.2px', fontWeight: '300' }],
+        'hero-thin-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.9px', fontWeight: '300' }],
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '21px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'arabic-title': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'arabic-body': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '200ms',
+        'surface-enter': '250ms',
+        'state-change': '200ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'surface-enter': '0ms',
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .v4-atmosphere-light {
+      background: radial-gradient(125% 65% at 12% 0%, rgba(14, 165, 233, 0.12) 0%, rgba(16, 43, 73, 0.03) 48%, rgba(245, 247, 250, 1) 100%);
+    }
+    .ai-glass-surface {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 249, 255, 0.70) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 26px rgba(14, 165, 233, 0.09), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+  </style>
+  <style>/* HR Care Way v4 — Shared Theme (Light/Dark), Liquid Glass & RTL Support */
+:root {
+  --v4-glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(240, 249, 255, 0.70) 100%);
+  --v4-glass-border: rgba(255, 255, 255, 0.88);
+  --v4-glass-shadow: 0 8px 26px rgba(14, 165, 233, 0.09), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --v4-tab-bg: rgba(255, 255, 255, 0.74);
+  --v4-tab-border: rgba(255, 255, 255, 0.90);
+}
+
+html.dark {
+  color-scheme: dark;
+  --v4-glass-bg: linear-gradient(135deg, rgba(19, 28, 46, 0.82) 0%, rgba(25, 36, 58, 0.72) 100%);
+  --v4-glass-border: rgba(148, 163, 184, 0.18);
+  --v4-glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --v4-tab-bg: rgba(19, 28, 46, 0.78);
+  --v4-tab-border: rgba(148, 163, 184, 0.20);
+}
+
+html.dark body {
+  background-color: #0B1220 !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark .v4-atmosphere-light {
+  background: radial-gradient(125% 65% at 12% 0%, rgba(14, 165, 233, 0.16) 0%, rgba(19, 28, 46, 0.45) 48%, rgba(11, 18, 32, 1) 100%) !important;
+}
+
+html.dark .ai-glass-surface {
+  background: var(--v4-glass-bg) !important;
+  border-color: var(--v4-glass-border) !important;
+  box-shadow: var(--v4-glass-shadow) !important;
+  color: #F1F5F9 !important;
+}
+
+html.dark .liquid-glass-bar {
+  background: var(--v4-tab-bg) !important;
+  border-color: var(--v4-tab-border) !important;
+}
+
+html.dark .bg-light-surface {
+  background-color: #0B1220 !important;
+}
+
+html.dark .bg-light-surface-container-lowest {
+  background-color: #131C2E !important;
+}
+
+html.dark .bg-light-surface-container-low {
+  background-color: #19243A !important;
+}
+
+html.dark .bg-light-surface-container {
+  background-color: #22304C !important;
+}
+
+html.dark .text-light-on-surface {
+  color: #F1F5F9 !important;
+}
+
+html.dark .text-light-on-surface-variant {
+  color: #94A3B8 !important;
+}
+
+/* Ensure semantic & primary text colors remain high-contrast on dark surfaces */
+html.dark .text-primary:not(.bg-primary) {
+  color: #7DD3FC !important;
+}
+
+html.dark .text-on-success-container:not(.bg-success-container) {
+  color: #34D399 !important;
+}
+
+html.dark .text-on-error-container:not(.bg-error-container) {
+  color: #FCA5A5 !important;
+}
+
+html.dark .text-on-warning-container:not(.bg-warning-container) {
+  color: #FCD34D !important;
+}
+
+html.dark .text-on-info-container:not(.bg-info-container) {
+  color: #38BDF8 !important;
+}
+
+html.dark .bg-success-container .text-on-success-container,
+html.dark .bg-success-container.text-on-success-container {
+  color: #005236 !important;
+}
+
+html.dark .bg-error-container .text-on-error-container,
+html.dark .bg-error-container.text-on-error-container {
+  color: #991B1B !important;
+}
+
+html.dark .bg-warning-container .text-on-warning-container,
+html.dark .bg-warning-container.text-on-warning-container {
+  color: #855300 !important;
+}
+
+html.dark .bg-info-container .text-on-info-container,
+html.dark .bg-info-container.text-on-info-container {
+  color: #004C6E !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #19243A !important;
+  color: #F1F5F9 !important;
+  border-color: #24324B !important;
+}
+
+html.dark .border-light-surface-container-low,
+html.dark .border-light-outline-variant,
+html.dark .divide-light-surface-container-low > :not([hidden]) ~ :not([hidden]) {
+  border-color: #24324B !important;
+}
+
+/* Arabic RTL Directional Icon Mirroring & Text Alignment */
+html[dir="rtl"] .ph-caret-left,
+html[dir="rtl"] .ph-caret-right,
+html[dir="rtl"] .ph-arrow-left,
+html[dir="rtl"] .ph-arrow-right,
+html[dir="rtl"] .ph-arrow-up-right {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right !important;
+}
+
+html[dir="rtl"] body {
+  font-family: "IBM Plex Sans Arabic", "Inter", sans-serif;
+}
+</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-[884px] w-full" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="v4-atmosphere-light relative min-h-[884px] w-full flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Native iOS 26 Status Bar -->
+    <div class="px-gutter-xl pt-gutter-md pb-gutter-xs flex items-center justify-between text-light-on-surface select-none">
+      <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">9:41</span>
+      <div class="flex items-center gap-gutter-xs text-sm">
+        <i class="ph-fill ph-cell-signal-full" aria-hidden="true"></i>
+        <i class="ph-fill ph-wifi-high" aria-hidden="true"></i>
+        <i class="ph-fill ph-battery-full text-base" aria-hidden="true"></i>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="px-gutter-lg pt-gutter-sm pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <button type="button" aria-label="Back to Requests" class="ai-glass-surface w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface shrink-0">
+        <i class="ph ph-caret-left text-xl" aria-hidden="true"></i>
+      </button>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Leave Details</h1>
+      <span class="w-11 h-11" aria-hidden="true"></span>
+    </header>
+
+    <!-- Main -->
+    <main class="px-gutter-lg pb-gutter-xl flex-1 flex flex-col gap-gutter-lg">
+      <section class="rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-[0_6px_26px_rgba(16,43,73,0.05)] flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="rounded-full bg-warning-container text-on-warning-container px-gutter-md py-1 font-label text-label-sm">Pending Manager</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">#LV-2026-0418</span>
+        </div>
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Annual Leave • 3 Working Days</h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">22/12/2026 – 24/12/2026</p>
+      </section>
+
+      <section class="rounded-lg bg-light-surface-container-lowest shadow-[0_4px_18px_rgba(16,43,73,0.04)] divide-y divide-light-surface-container-low">
+        <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Handover To</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Khalid Al Nuaimi</span>
+        </div>
+        <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Balance After</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-info-container tabular-nums">15.5 Days</span>
+        </div>
+        <button type="button" onclick="location.href=&#39;../v4-leave-timeline/ApprovalTimelineV4.html&#39;" class="w-full p-gutter-lg min-h-11 flex items-center justify-between gap-gutter-md text-left">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Approval Timeline</span>
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-on-info-container">
+            Step 1 of 2
+            <i class="ph ph-caret-right text-base" aria-hidden="true"></i>
+          </span>
+        </button>
+      </section>
+
+      <div class="mt-auto flex flex-col gap-gutter-sm">
+        <button type="button" onclick="this.textContent=&#39;Early Return Submitted ✓&#39;" class="min-h-11 w-full rounded-full bg-info-container text-on-info-container font-label text-label-lg">
+          Request Early Return from Leave
+        </button>
+        <button type="button" onclick="this.textContent=&#39;Leave Cancellation Requested ✓&#39;" class="min-h-11 w-full rounded-full bg-error-container text-on-error-container font-label text-label-lg">
+          Cancel Leave Request
+        </button>
+      </div>
+    </main>
+  </div>
+<script>
+(function () {
+  var html = document.documentElement;
+  try {
+    if (localStorage.getItem('v4_theme') === 'dark' && !html.classList.contains('dark')) html.classList.add('dark');
+    if (localStorage.getItem('v4_lang') === 'ar' && html.getAttribute('dir') !== 'rtl') {
+      html.setAttribute('dir', 'rtl');
+      html.setAttribute('lang', 'ar');
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button, a');
+    if (!btn || btn.getAttribute('onclick') || btn.getAttribute('href')) return;
+    var label = (btn.getAttribute('aria-label') || btn.textContent || '').trim().toLowerCase();
+    if (label === 'back' || label === 'رجوع') {
+      if (history.length > 1) history.back();
+      else location.href = '../v4-home-en-light/EmployeeDashboardV4.html';
+    } else if (label.includes('home') || label === 'back to home') {
+      location.href = '../v4-home-en-light/EmployeeDashboardV4.html';
+    } else if (label === 'settings') {
+      location.href = '../v4-set-main/SettingsV4.html';
+    } else if (label === 'notifications') {
+      location.href = '../v4-home-notifications/NotificationsV4.html';
+    }
+  });
+})();
+</script>
+
+
+</body></html>

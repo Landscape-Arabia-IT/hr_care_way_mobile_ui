@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>HR Care Way — معرض الشاشات</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #102b49;
+      --blue: #1479a5;
+      --muted: #758398;
+      --line: #e8edf2;
+      --surface: #fff;
+      --canvas: #f5f7fa;
+      --font: Inter, "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--navy); font-family: var(--font); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .topbar {
+      height: 72px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 28px;
+      background: rgba(255,255,255,.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border-radius: 13px; color: white; background: var(--navy);
+      box-shadow: 0 5px 12px #102b4929;
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .topbar-center { display: flex; align-items: center; gap: 9px; color: #64748b; font-size: 12px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px #10b98118; }
+    .topbar-end { display: flex; align-items: center; gap: 10px; }
+    .count-chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: #526075; font-size: 12px; }
+    .menu-toggle { display: none !important; }
+
+    .layout { min-height: calc(100vh - 72px); display: grid; grid-template-columns: minmax(0, 1fr) 318px; }
+    .sidebar {
+      grid-column: 2; grid-row: 1; position: sticky; top: 72px; height: calc(100vh - 72px);
+      display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--line);
+    }
+    .sidebar-head { padding: 25px 20px 16px; }
+    .side-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .side-title { margin: 0; font-size: 15px; font-weight: 750; }
+    .side-total { color: var(--muted); font-size: 11px; }
+    .search { position: relative; }
+    .search svg { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: #8995a5; }
+    .search input {
+      width: 100%; height: 42px; padding: 0 38px 0 12px; border: 1px solid #e6ebf0;
+      border-radius: 11px; outline: 0; color: var(--navy); background: #fafbfd; font-size: 12px;
+    }
+    .search input:focus { border-color: #93c5db; box-shadow: 0 0 0 3px #1479a511; background: white; }
+    .search input::placeholder { color: #9aa5b3; }
+    .nav-scroll { overflow: auto; padding: 0 12px 22px; scrollbar-width: thin; scrollbar-color: #d7dfe7 transparent; }
+    .group { margin: 4px 0; }
+    .group-button {
+      width: 100%; min-height: 39px; display: flex; align-items: center; gap: 10px;
+      padding: 0 10px; border: 0; border-radius: 9px; background: transparent;
+      cursor: pointer; text-align: right;
+    }
+    .group-button:hover { background: #f7f9fb; }
+    .group-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; background: #f0f4f8; color: #607087; }
+    .group-icon svg { width: 15px; height: 15px; }
+    .group-label { flex: 1; font-size: 12px; font-weight: 650; color: #40536a; }
+    .group-count { min-width: 23px; color: #98a3b1; font-size: 10px; text-align: center; }
+    .chevron { width: 13px; height: 13px; color: #9ba6b3; transition: transform .18s ease; }
+    .group.open .chevron { transform: rotate(180deg); }
+    .screen-list { display: none; padding: 1px 0 6px 6px; }
+    .group.open .screen-list, .group.filtered-open .screen-list { display: block; }
+    .screen-link {
+      width: 100%; min-height: 34px; display: flex; align-items: center; gap: 9px;
+      padding: 6px 12px 6px 9px; border: 0; border-radius: 8px; background: transparent;
+      color: #6b7889; cursor: pointer; text-align: right; font-size: 11px;
+    }
+    .screen-link:hover { color: var(--navy); background: #f5f8fa; }
+    .screen-link.active { color: #126d94; background: #eaf5f9; font-weight: 700; }
+    .screen-link .bullet { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: #c4ced8; }
+    .screen-link.active .bullet { background: #1483ae; box-shadow: 0 0 0 3px #1483ae18; }
+    .screen-link .screen-label { flex: 1; line-height: 1.5; }
+    .empty-search { display: none; padding: 24px 12px; color: var(--muted); text-align: center; font-size: 12px; }
+
+    .main { grid-column: 1; grid-row: 1; min-width: 0; padding: 26px 34px 32px; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; max-width: 1120px; margin: 0 auto 20px; }
+    .eyebrow { margin-bottom: 7px; color: #738399; font-size: 11px; font-weight: 650; letter-spacing: .3px; }
+    h1 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); letter-spacing: -.7px; }
+    .screen-title { margin-top: 6px; color: #758398; font-size: 12px; }
+    .toolbar { display: flex; align-items: center; gap: 7px; }
+    .icon-button {
+      width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid #e3e9ee;
+      border-radius: 10px; background: white; cursor: pointer; color: #526075; transition: .15s ease;
+    }
+    .icon-button:hover:not(:disabled) { border-color: #b6d6e2; color: #1479a5; background: #f9fdff; }
+    .icon-button:disabled { opacity: .38; cursor: default; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .step-counter { min-width: 55px; color: #718096; font-size: 11px; text-align: center; direction: ltr; }
+
+    .preview-stage {
+      max-width: 1120px; min-height: calc(100vh - 191px); margin: 0 auto; padding: 26px;
+      display: flex; align-items: center; justify-content: center; position: relative;
+      overflow: hidden; border: 1px solid #e7edf2; border-radius: 18px;
+      background-color: #edf1f5;
+      background-image: radial-gradient(#c8d2dc 0.75px, transparent .75px);
+      background-size: 18px 18px;
+    }
+    .device {
+      width: 430px; height: 932px; min-height: 0;
+      padding: 9px; border: 1px solid #1f2937; border-radius: 49px;
+      background: linear-gradient(145deg, #303946, #080d14 28%, #202936 74%, #090e15);
+      box-shadow: 0 28px 65px #18314b30, 0 7px 18px #102b4920, inset 0 0 0 1px #ffffff20;
+      position: relative;
+    }
+    .device::before { content: ""; position: absolute; z-index: 2; left: 50%; top: 14px; width: 82px; height: 22px; transform: translateX(-50%); border-radius: 99px; background: #080d14; box-shadow: inset 0 1px 2px #000; pointer-events: none; }
+    .device::after { content: ""; position: absolute; z-index: 3; left: 50%; bottom: 14px; width: 108px; height: 4px; transform: translateX(-50%); border-radius: 99px; background: #111827aa; pointer-events: none; }
+    .screen-viewport { width: 100%; height: 100%; overflow: hidden; border-radius: 35px; background: white; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; background: #f5f7fa; }
+    .loading {
+      position: absolute; z-index: 1; display: flex; align-items: center; gap: 10px;
+      color: #708095; font-size: 12px; pointer-events: none;
+    }
+    .spinner { width: 17px; height: 17px; border: 2px solid #d5e0e8; border-top-color: #1682aa; border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sidebar-scrim { display: none; }
+    .mobile-close { display: none; }
+
+    @media (max-width: 1000px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 285px; }
+      .main { padding: 24px 22px; }
+      .preview-stage { padding: 20px; }
+    }
+    @media (max-width: 720px) {
+      .topbar { height: 62px; padding: 0 15px; }
+      .brand { min-width: 0; }
+      .brand-mark { width: 36px; height: 36px; }
+      .brand-caption, .topbar-center, .topbar-end .count-chip { display: none; }
+      .menu-toggle { display: grid !important; }
+      .layout { display: block; min-height: calc(100vh - 62px); }
+      .sidebar {
+        position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: min(88vw, 340px);
+        height: 100dvh; transform: translateX(105%); transition: transform .22s ease;
+        box-shadow: -20px 0 55px #102b4920;
+      }
+      body.sidebar-open .sidebar { transform: translateX(0); }
+      .sidebar-scrim { position: fixed; z-index: 9; inset: 0; background: #102b4966; backdrop-filter: blur(2px); }
+      body.sidebar-open .sidebar-scrim { display: block; }
+      .sidebar-head { padding-top: 18px; }
+      .mobile-close { display: grid; }
+      .main { padding: 22px 14px 28px; }
+      .page-heading { align-items: center; margin-bottom: 15px; }
+      .eyebrow { margin-bottom: 5px; font-size: 10px; }
+      h1 { font-size: 20px; }
+      .screen-title { max-width: 56vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+      .toolbar { gap: 5px; }
+      .icon-button { width: 34px; height: 34px; border-radius: 9px; }
+      .step-counter { min-width: 42px; font-size: 10px; }
+      .preview-stage { min-height: calc(100dvh - 153px); padding: 10px 0; border: 0; border-radius: 14px; }
+      .device { width: min(430px, calc(100vw - 28px)); height: auto; aspect-ratio: 430 / 932; min-height: 0; padding: 7px; border-radius: 44px; }
+      .screen-viewport { border-radius: 31px; }
+      .device::before { top: 11px; }
+      .device::after { bottom: 11px; }
+    }
+    @media (max-height: 700px) and (min-width: 721px) {
+      .main { padding-top: 16px; padding-bottom: 16px; }
+      .page-heading { margin-bottom: 12px; }
+      .preview-stage { min-height: calc(100vh - 150px); padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V6h3l4 5 4-5h3v12h-3v-7l-4 5-4-5v7H5Z" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="#6DD6C3"/></svg>
+      </div>
+      <div><div class="brand-name">HR Care Way</div><div class="brand-caption">معرض وتجربة تصميمات التطبيق</div></div>
+    </div>
+    <div class="topbar-center"><span class="live-dot"></span><span>معاينة تفاعلية للشاشات</span></div>
+    <div class="topbar-end">
+      <span class="count-chip"><b id="header-count">179</b> شاشة تصميم</span>
+      <button class="icon-button menu-toggle" id="open-menu" aria-label="فتح قائمة الشاشات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="main">
+      <section class="page-heading" aria-live="polite">
+        <div>
+          <div class="eyebrow" id="breadcrumb">معرض الشاشات <span aria-hidden="true">/</span> لوحة الموظف</div>
+          <h1>استكشف تصميمات التطبيق</h1>
+          <div class="screen-title" id="current-title">لوحة الموظف (عربي فاتح)</div>
+        </div>
+        <div class="toolbar" aria-label="التنقل بين الشاشات">
+          <button class="icon-button" id="previous" aria-label="الشاشة السابقة" title="السابق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="step-counter" id="counter">1 / 179</span>
+          <button class="icon-button" id="next" aria-label="الشاشة التالية" title="التالي">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button class="icon-button" id="reload" aria-label="إعادة تحميل الشاشة" title="إعادة تحميل">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 9a7 7 0 0 1 11.6-2L20 12M4 12l2.7 5a7 7 0 0 0 11.6-2"/></svg>
+          </button>
+          <button class="icon-button" id="new-tab" aria-label="فتح الشاشة في تبويب جديد" title="فتح في تبويب جديد">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="preview-stage" aria-label="معاينة الشاشة داخل إطار هاتف">
+        <div class="loading" id="loading"><span class="spinner"></span><span>جارٍ تحميل الشاشة...</span></div>
+        <div class="device">
+          <div class="screen-viewport"><iframe id="screen-frame" title="معاينة شاشة التطبيق"></iframe></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="sidebar" aria-label="قائمة الشاشات">
+      <div class="sidebar-head">
+        <div class="side-title-row">
+          <h2 class="side-title">الشاشات والأقسام</h2>
+          <span class="side-total" id="side-total">179 شاشة</span>
+          <button class="icon-button mobile-close" id="close-menu" aria-label="إغلاق القائمة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+          <input id="search" type="search" placeholder="ابحث عن شاشة أو قسم..." autocomplete="off" aria-label="ابحث عن شاشة أو قسم">
+        </label>
+      </div>
+      <nav class="nav-scroll" id="navigation"></nav>
+      <div class="empty-search" id="empty-search">لا توجد شاشات مطابقة للبحث</div>
+    </aside>
+    <div class="sidebar-scrim" id="scrim"></div>
+  </div>
+
+  <script>
+    const folders = `
+access_denied_v4
+admin_7_company_branch_admin_v4
+admin_8_roles_permissions_matrix_v4
+ai_action_confirmation_v4
+ai_assistant_welcome_v4
+ai_chat_v4
+ai_generated_reports_v4
+ai_hr_insights_v4
+appearance_settings_v4
+approvals_6_multi_stage_engine_detail_v4
+approvals_uae_pass_digital_signature_future
+assets_5_assigned_assets_v4
+assets_6_asset_details_v4
+assets_7_acknowledgment_v4
+assets_8_return_request_v4
+attendance_10_monthly_calendar_v4
+attendance_11_correction_request_v4
+attendance_12_overtime_request_v4
+attendance_13_break_management_v4
+attendance_1_dashboard_v4
+attendance_2_check_in_out_v4
+attendance_3_face_recognition_v4
+attendance_4_face_success_v4
+attendance_5_face_failure_v4
+attendance_6_gps_verification_v4
+attendance_7_workplace_map_v4
+attendance_8_history_v4
+attendance_9_details_v4
+auth_1_splash_v4
+auth_2_welcome_v4
+auth_3_login_v4
+auth_4_company_selection_v4
+auth_5_forgot_password_v4
+auth_6_otp_verification_v4
+auth_7_reset_password_v4
+auth_8_biometric_auth_v4
+auth_9_uae_pass_login_future
+certs_10_noc_request_v4
+certs_5_certificates_list_v4
+certs_6_new_certificate_v4
+certs_7_certificate_preview_v4
+certs_8_salary_certificate_v4
+certs_9_employment_certificate_v4
+change_password_v4
+docs_1_employee_documents_v4
+docs_2_document_details_v4
+docs_3_document_upload_v4
+docs_4_expiring_documents_v4
+emergency_contacts_v4
+employee_profile_v4
+employment_information_v4
+empty_notifications_v4
+empty_payslips_v4
+empty_requests_v4
+enterprise_10_policy_details_ack_v4
+enterprise_11_public_holidays_calendar_v4
+enterprise_12_employee_training_v4
+enterprise_13_training_details_v4
+enterprise_14_disciplinary_records_v4
+enterprise_15_grievances_complaints_v4
+enterprise_16_technical_support_tickets_v4
+enterprise_1_all_services_directory_v4
+enterprise_2_company_switcher_v4
+enterprise_3_branch_switcher_v4
+enterprise_4_global_search_v4
+enterprise_5_organization_chart_v4
+enterprise_6_employee_directory_v4
+enterprise_7_unified_my_requests_v4
+enterprise_8_digital_employee_id_v4
+enterprise_9_company_policies_v4
+exit_11_resignation_notice_extension_v4
+exit_5_submit_resignation_v4
+exit_6_exit_clearance_handover_v4
+exit_7_final_settlement_eosb_v4
+finance_10_new_expense_v4
+finance_11_expense_details_v4
+finance_12_journal_vouchers_gl_v4
+finance_1_payroll_run_approval_v4
+finance_2_accounts_reviewer_queue_v4
+finance_8_salary_advance_v4
+finance_9_employee_financial_ledger_pdf_v4
+finance_9_expense_claims_v4
+help_support_v4
+home_announcement_details_v4
+home_announcements_v4
+home_notification_details_v4
+home_notifications_v4
+home_quick_actions_sheet_v4
+hr_admin_3_employee_management_v4
+hr_admin_4_attendance_zkteco_admin_v4
+hr_admin_5_leave_balance_adjustments_v4
+hr_inv_8_investigation_cases_v4
+hr_inv_9_investigation_detail_v4
+hr_ops_10_salary_job_adjustment_v4
+hr_ops_6_onboarding_checklist_v4
+hr_ops_7_offboarding_checklist_v4
+language_selection_v4
+leave_10_request_success_v4
+leave_1_dashboard_v4
+leave_2_balances_v4
+leave_3_requests_list_v4
+leave_4_new_leave_request_v4
+leave_5_type_selection_v4
+leave_6_date_selection_v4
+leave_7_leave_details_v4
+leave_8_approval_timeline_v4
+leave_9_team_leave_calendar_v4
+loans_1_dashboard_v4
+loans_2_list_v4
+loans_3_details_v4
+loans_4_new_request_v4
+loans_5_calculator_v4
+loans_6_installments_v4
+loans_7_early_settlement_v4
+maintenance_screen_v4
+manager_10_team_performance_v4
+manager_11_reports_analytics_v4
+manager_2_team_attendance_v4
+manager_3_team_members_v4
+manager_4_employee_details_v4
+manager_5_pending_approvals_v4
+manager_6_approval_review_v4
+manager_7_digital_signature_v4
+manager_8_approve_or_reject_v4
+manager_9_team_calendar_v4
+manager_ops_8_live_team_location_v4
+manager_ops_9_approval_delegation_v4
+network_error_v4
+no_search_results_v4
+notification_preferences_v4
+offline_mode_v4
+payroll_1_dashboard_v4
+payroll_2_current_salary_v4
+payroll_3_detailed_payslip_v4
+payroll_4_salary_history_v4
+payroll_5_earnings_breakdown_v4
+payroll_6_deductions_breakdown_v4
+payroll_7_payslip_preview_v4
+payroll_8_bank_wps_info_v4
+payroll_9_end_of_service_v4
+perf_1_dashboard_v4
+perf_2_employee_kpis_v4
+perf_3_goals_objectives_v4
+perf_4_goal_details_v4
+perf_5_review_v4
+perf_6_history_v4
+permissions_1_list_v4
+permissions_2_new_request_v4
+permissions_3_details_v4
+personal_information_v4
+privacy_policy_v4
+pro_1_gov_relations_dashboard_v4
+pro_2_visa_residency_tracking_v4
+pro_3_gov_request_typing_detail_v4
+pro_4_company_licenses_expiries_v4
+recruitment_1_dashboard_v4
+recruitment_2_job_vacancies_v4
+recruitment_3_candidate_management_v4
+recruitment_4_candidate_details_v4
+recruitment_5_interview_schedule_v4
+security_settings_v4
+settings_v4
+shifts_1_work_schedule_v4
+shifts_2_weekly_calendar_v4
+shifts_3_shift_details_v4
+shifts_4_change_request_v4
+sign_out_confirmation_v4
+skeleton_loading_v4
+successful_submission_v4
+suggested_prompts_v4
+tasks_1_dashboard_v4
+tasks_2_list_v4
+tasks_3_details_v4
+tasks_4_progress_v4
+v4_employee_dashboard_ar_dark_rtl
+v4_employee_dashboard_ar_light_rtl
+v4_employee_dashboard_en_dark
+v4_employee_dashboard_en_light
+v4_manager_dashboard
+`.trim().split(/\s+/);
+
+    const sectionNames = {
+      access_denied: "حالات النظام", admin: "إدارة النظام", ai: "المساعد الذكي",
+      appearance_settings: "المظهر", approvals: "الموافقات", assets: "الأصول",
+      attendance: "الحضور والانصراف", auth: "تسجيل الدخول", certs: "الشهادات",
+      change_password: "الأمان والحساب", docs: "المستندات", emergency_contacts: "جهات الطوارئ",
+      employee_profile: "الملف الوظيفي", employment_information: "معلومات التوظيف",
+      empty: "حالات فارغة", enterprise: "خدمات الشركة", exit: "إنهاء الخدمة",
+      finance: "المالية والمصروفات", help_support: "المساعدة والدعم", home: "الرئيسية والإشعارات",
+      hr_admin: "إدارة الموارد البشرية", hr_inv: "التحقيقات", hr_ops: "عمليات الموارد البشرية",
+      language_selection: "اللغة", leave: "الإجازات", loans: "السلف والقروض",
+      maintenance_screen: "حالات النظام", manager: "أدوات المدير", manager_ops: "عمليات المدير",
+      network_error: "حالات النظام", no_search_results: "حالات النظام", notification_preferences: "الإشعارات",
+      offline_mode: "حالات النظام", payroll: "الرواتب", perf: "الأداء", permissions: "الأذونات",
+      personal_information: "الملف الشخصي", privacy_policy: "الخصوصية", pro: "العلاقات الحكومية",
+      recruitment: "التوظيف", security_settings: "الأمان والحساب", settings: "الإعدادات",
+      shifts: "الورديات", sign_out_confirmation: "حالات النظام", skeleton_loading: "حالات النظام",
+      successful_submission: "حالات النظام", suggested_prompts: "المساعد الذكي", tasks: "المهام",
+      v4_employee_dashboard: "لوحات التحكم", system_states: "حالات النظام"
+    };
+
+    const sectionKey = (folder) => {
+      if (folder.startsWith("v4_")) return "v4_employee_dashboard";
+      const baseFolder = folder.replace(/_v4$/, "").replace(/_future$/, "");
+      if (["access_denied", "maintenance_screen", "network_error", "no_search_results", "offline_mode", "sign_out_confirmation", "skeleton_loading", "successful_submission"].includes(baseFolder)) return "system_states";
+      if (folder.startsWith("hr_")) return folder.split("_").slice(0, 2).join("_");
+      const knownSection = Object.keys(sectionNames).sort((a, b) => b.length - a.length)
+        .find((section) => folder === section || folder.startsWith(`${section}_`));
+      return knownSection || folder.split("_")[0];
+    };
+    const humanize = (folder) => folder.replace(/_v4$/, "").replace(/_future$/, " (مستقبلي)")
+      .replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const screenTitle = (folder) => folder === "v4_employee_dashboard_ar_light_rtl" ? "لوحة الموظف (عربي فاتح)"
+      : folder === "v4_employee_dashboard_ar_dark_rtl" ? "لوحة الموظف (عربي داكن)"
+      : folder === "v4_employee_dashboard_en_light" ? "لوحة الموظف (إنجليزي فاتح)"
+      : folder === "v4_employee_dashboard_en_dark" ? "لوحة الموظف (إنجليزي داكن)"
+      : folder === "v4_manager_dashboard" ? "لوحة المدير"
+      : humanize(folder);
+    const screens = folders.map((folder) => ({ folder, section: sectionKey(folder), title: screenTitle(folder), path: `./${folder}/code.html` }))
+      .sort((a, b) => {
+        if (a.folder === "v4_employee_dashboard_ar_light_rtl") return -1;
+        if (b.folder === "v4_employee_dashboard_ar_light_rtl") return 1;
+        return folders.indexOf(a.folder) - folders.indexOf(b.folder);
+      });
+    const groups = new Map();
+    for (const screen of screens) {
+      if (!groups.has(screen.section)) groups.set(screen.section, []);
+      groups.get(screen.section).push(screen);
+    }
+
+    const navigation = document.getElementById("navigation");
+    const frame = document.getElementById("screen-frame");
+    const loading = document.getElementById("loading");
+    const search = document.getElementById("search");
+    const currentTitle = document.getElementById("current-title");
+    const counter = document.getElementById("counter");
+    const breadcrumb = document.getElementById("breadcrumb");
+    let activeIndex = Math.max(0, screens.findIndex((screen) => screen.folder === "v4_employee_dashboard_ar_light_rtl"));
+    let activeLink;
+
+    const icon = `<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>`;
+    for (const [section, items] of groups) {
+      const group = document.createElement("section");
+      group.className = "group";
+      group.dataset.section = section;
+      group.dataset.label = sectionNames[section].toLocaleLowerCase("ar");
+      const button = document.createElement("button");
+      button.className = "group-button";
+      button.type = "button";
+      button.setAttribute("aria-expanded", "false");
+      button.innerHTML = `<span class="group-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span><span class="group-label">${sectionNames[section] || humanize(section)}</span><span class="group-count">${items.length}</span>${icon}`;
+      const list = document.createElement("div");
+      list.className = "screen-list";
+      for (const screen of items) {
+        const link = document.createElement("button");
+        link.className = "screen-link";
+        link.type = "button";
+        link.dataset.folder = screen.folder;
+        link.dataset.title = screen.title.toLocaleLowerCase("ar");
+        link.innerHTML = `<span class="bullet"></span><span class="screen-label">${screen.title}</span>`;
+        link.addEventListener("click", () => selectScreen(screens.indexOf(screen)));
+        list.append(link);
+      }
+      button.addEventListener("click", () => {
+        const open = group.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(open));
+      });
+      group.append(button, list);
+      navigation.append(group);
+    }
+
+    function selectScreen(index, updateHash = true) {
+      activeIndex = Math.max(0, Math.min(screens.length - 1, index));
+      const screen = screens[activeIndex];
+      if (activeLink) activeLink.classList.remove("active");
+      activeLink = navigation.querySelector(`[data-folder="${screen.folder}"]`);
+      activeLink.classList.add("active");
+      const activeGroup = activeLink.closest(".group");
+      activeGroup.classList.add("open");
+      activeGroup.querySelector(".group-button").setAttribute("aria-expanded", "true");
+      currentTitle.textContent = screen.title;
+      breadcrumb.innerHTML = `معرض الشاشات <span aria-hidden="true">/</span> ${sectionNames[screen.section] || "لوحات التحكم"}`;
+      counter.textContent = `${activeIndex + 1} / ${screens.length}`;
+      document.getElementById("previous").disabled = activeIndex === 0;
+      document.getElementById("next").disabled = activeIndex === screens.length - 1;
+      frame.title = `معاينة: ${screen.title}`;
+      loading.style.display = "flex";
+      frame.src = screen.path;
+      if (updateHash) history.replaceState(null, "", `#${screen.folder}`);
+      activeLink.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      document.body.classList.remove("sidebar-open");
+    }
+
+    frame.addEventListener("load", () => {
+      loading.style.display = "none";
+      try {
+        const title = frame.contentDocument.title.replace(/\s*[—-]\s*HR Care Way.*$/i, "").replace(/\s*\(v4[^)]*\)/i, "").trim();
+        if (title) currentTitle.textContent = title;
+      } catch (error) {
+        console.warn("تعذر قراءة عنوان الشاشة المعروضة.", error);
+      }
+    });
+
+    search.addEventListener("input", () => {
+      const query = search.value.trim().toLocaleLowerCase("ar");
+      let matches = 0;
+      for (const group of navigation.querySelectorAll(".group")) {
+        let groupMatches = 0;
+        for (const link of group.querySelectorAll(".screen-link")) {
+          const visible = !query || link.dataset.title.includes(query) || link.dataset.folder.includes(query) || group.dataset.label.includes(query);
+          link.hidden = !visible;
+          if (visible) { groupMatches++; matches++; }
+        }
+        group.hidden = groupMatches === 0;
+        group.classList.toggle("filtered-open", Boolean(query) && groupMatches > 0);
+      }
+      document.getElementById("empty-search").style.display = matches ? "none" : "block";
+    });
+
+    document.getElementById("previous").addEventListener("click", () => selectScreen(activeIndex - 1));
+    document.getElementById("next").addEventListener("click", () => selectScreen(activeIndex + 1));
+    document.getElementById("reload").addEventListener("click", () => { loading.style.display = "flex"; frame.src = screens[activeIndex].path; });
+    document.getElementById("new-tab").addEventListener("click", () => window.open(screens[activeIndex].path, "_blank", "noopener"));
+    document.getElementById("open-menu").addEventListener("click", () => document.body.classList.add("sidebar-open"));
+    document.getElementById("close-menu").addEventListener("click", () => document.body.classList.remove("sidebar-open"));
+    document.getElementById("scrim").addEventListener("click", () => document.body.classList.remove("sidebar-open"));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") selectScreen(activeIndex + 1);
+      if (event.key === "ArrowRight") selectScreen(activeIndex - 1);
+      if (event.key === "Escape") document.body.classList.remove("sidebar-open");
+    });
+    document.getElementById("header-count").textContent = screens.length;
+    document.getElementById("side-total").textContent = `${screens.length} شاشة`;
+    const hashFolder = decodeURIComponent(location.hash.slice(1));
+    const initialIndex = screens.findIndex((screen) => screen.folder === hashFolder);
+    selectScreen(initialIndex >= 0 ? initialIndex : activeIndex, false);
+  </script>
+</body>
+</html>
